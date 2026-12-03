@@ -1,0 +1,16 @@
+schemaVersion: "2.0"
+name: otel-entity-events
+displayName: OpenTelemetry Entity Events
+version: "0.0.1"
+logoUrl: !resource logo.svg
+categories: [OpenTelemetry, Experimental]
+overviewUrl: !resource overview.md
+configurationUrls:
+  INSTALLED: !resource installed.md
+  NOT_INSTALLED: !resource notinstalled.md
+  PROVISIONING: !resource provisioning.md
+  WAITING_FOR_DATA: !resource waitingfordata.md
+  DEPROVISIONING: !resource deprovisioning.md
+  ERROR: !resource error.md
+provision:
+  companionStackPacks: []

@@ -1,0 +1,63 @@
+nodes:
+  - _type: OtelComponentMapping
+    name: OpenTelemetry entity
+    description: Generic identity, metadata, body and status for any entity-event producer.
+    identifier: urn:stackpack:otel-entity-events:otel-component-mapping:entity
+    input:
+      signal: [LOGS]
+      resource:
+        scope:
+          log:
+            condition: "log.eventName in ['entity.state', 'entity.delete']"
+            action: "log.eventName == 'entity.delete' ? 'DELETE' : 'CREATE'"
+    vars:
+      - name: entityType
+        value: "log.attributes['entity.type']"
+      - name: description
+        value: "'entity.description' in log.attributes ? log.attributes['entity.description'] : {}"
+      - name: hasStatus
+        value: "type(log.body) == map && 'status' in log.body && type(log.body.status) == map && size(log.body.status) > 0"
+      - name: tagKeys
+        value: >-
+          'entity.description' in log.attributes ? log.attributes['entity.description'].filter(k,
+            size(k) > 0 && size(k) <= 128
+            && type(log.attributes['entity.description'][k]) in [string, int, uint, double, bool]
+            && size(string(log.attributes['entity.description'][k])) <= 1024) : []
+    output:
+      identifier: "entityIdentifier(vars.entityType, log.attributes['entity.id'])"
+      name: >-
+        'name' in vars.description && type(vars.description.name) == string && vars.description.name != ''
+          ? vars.description.name
+          : vars.entityType + '.name' in vars.description
+            && type(vars.description[vars.entityType + '.name']) == string
+            && vars.description[vars.entityType + '.name'] != ''
+          ? vars.description[vars.entityType + '.name']
+          : type(log.body) == map && 'metadata' in log.body && type(log.body.metadata) == map
+            && 'name' in log.body.metadata && type(log.body.metadata.name) == string && log.body.metadata.name != ''
+          ? log.body.metadata.name
+          : vars.entityType + '.name' in log.attributes['entity.id']
+          ? log.attributes['entity.id'][vars.entityType + '.name']
+          : entityIdentifier(vars.entityType, log.attributes['entity.id'])
+      typeName: "vars.entityType"
+      required:
+        configuration: "{'entity': {'type': vars.entityType, 'id': log.attributes['entity.id'], 'description': vars.description}, 'body': log.body}"
+        status: "vars.hasStatus ? log.body.status : {}"
+        tags:
+          - source: "'otel-entity-events'"
+            target: stackpack
+          - source: "vars.entityType"
+            target: otel.entity.type
+          - source: "string(vars.hasStatus)"
+            target: otel.entity.has-status
+          - source: "string(size(vars.tagKeys) > 64)"
+            target: otel.entity.description.tags-limited
+      optional:
+        tags:
+          - source: "size(vars.tagKeys) <= 64 ? pick(vars.description, vars.tagKeys) : {}"
+            pattern: "^(.+)$"
+            target: "${1}"
+          - source: "resource.attributes['service.name']"
+            target: otel.entity.producer
+    expireAfter: 900000
+    rank:
+      specificity: 100

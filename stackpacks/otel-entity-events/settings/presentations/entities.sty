@@ -1,0 +1,94 @@
+nodes:
+  - _type: ComponentPresentation
+    name: OpenTelemetry entity
+    description: Generic entity list and highlight with the complete reported description.
+    identifier: urn:stackpack:otel-entity-events:component-presentation:entity
+    binding:
+      _type: ComponentPresentationQueryBinding
+      query: 'label = "stackpack:otel-entity-events"'
+    rank:
+      specificity: 10
+    presentation:
+      icon: !icon entity.svg
+      filters:
+        - filterId: otel_entity_type
+          displayName:
+            singular: Entity type
+            plural: Entity types
+          filter:
+            _type: TagFilter
+            tagKey: otel.entity.type
+      overview:
+        name:
+          singular: entity
+          plural: entities
+          title: Entities
+        mainMenu:
+          group: Entity events
+          order: 0
+        columns:
+          - columnId: entity_name
+            title: Name
+            projection:
+              _type: ComponentLinkProjection
+              name: name
+              identifier: identifiers[0]
+          - columnId: entity_type
+            title: Entity type
+            projection:
+              _type: TextProjection
+              value: "tags.singleValue('otel.entity.type')"
+      highlight:
+        title: Entity
+        fields:
+          - fieldId: entity_type
+            title: Entity type
+            order: 100
+            projection:
+              _type: TextProjection
+              value: "tags.singleValue('otel.entity.type')"
+          - fieldId: entity_identifier
+            title: Identifier
+            order: 90
+            projection:
+              _type: TextProjection
+              value: identifiers[0]
+          - fieldId: labels
+            title: Labels
+            order: 10
+            projection:
+              _type: TagProjection
+        relatedResources:
+          - resourceId: entity_outgoing
+            title: Outgoing connections
+            order: 20
+            topologyQuery: >-
+              (withNeighborsOf(direction = "down", components = (identifier = "${identifiers[0]}"), levels = "1"))
+              and label = "stackpack:otel-entity-events" and identifier != "${identifiers[0]}"
+            presentationIdentifier: urn:stackpack:otel-entity-events:component-presentation:entity
+          - resourceId: entity_incoming
+            title: Incoming connections
+            order: 10
+            topologyQuery: >-
+              (withNeighborsOf(direction = "up", components = (identifier = "${identifiers[0]}"), levels = "1"))
+              and label = "stackpack:otel-entity-events" and identifier != "${identifiers[0]}"
+            presentationIdentifier: urn:stackpack:otel-entity-events:component-presentation:entity
+        provisioning:
+          topologySourceSelector: source.identifier == identifiers[0]
+          showConfiguration: true
+          showStatus: false
+  - _type: ComponentPresentation
+    name: Entity event status
+    description: Exposes the conventional body.status map for any entity type.
+    identifier: urn:stackpack:otel-entity-events:component-presentation:status
+    binding:
+      _type: ComponentPresentationQueryBinding
+      query: 'label = "stackpack:otel-entity-events" and label = "otel.entity.has-status:true"'
+    rank:
+      specificity: 20
+    presentation:
+      highlight:
+        provisioning:
+          topologySourceSelector: source.identifier == identifiers[0]
+          showConfiguration: true
+          showStatus: true

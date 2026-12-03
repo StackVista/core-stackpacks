@@ -1,0 +1,22 @@
+nodes:
+  - _type: OtelRelationMapping
+    name: OpenTelemetry entity relationships
+    description: Replaces the complete outgoing relationship set for each entity.
+    identifier: urn:stackpack:otel-entity-events:otel-relation-mapping:relationships
+    input:
+      signal: [LOGS]
+      resource:
+        scope:
+          log:
+            condition: "log.eventName in ['entity.state', 'entity.delete']"
+            action: "'REPLACE'"
+    vars:
+      - name: source
+        value: "entityIdentifier(log.attributes['entity.type'], log.attributes['entity.id'])"
+    iterateOver: "log.eventName == 'entity.delete' ? [] : 'entity.relationships' in log.attributes ? log.attributes['entity.relationships'] : []"
+    output:
+      sourceId: "vars.source"
+      targetId: "entityIdentifier(item['entity.type'], item['entity.id'])"
+      typeName: "item['relationship.type']"
+      dependencyType: "'UNCLASSIFIED'"
+    expireAfter: 900000

@@ -9,11 +9,12 @@ nodes:
         scope:
           log:
             condition: "log.eventName in ['entity.state', 'entity.delete']"
-            action: "'REPLACE'"
+            action: "log.eventName == 'entity.delete' ? 'DELETE' : 'REPLACE'"
     vars:
       - name: source
         value: "entityIdentifier(log.attributes['entity.type'], log.attributes['entity.id'])"
-    iterateOver: "log.eventName == 'entity.delete' ? [] : 'entity.relationships' in log.attributes ? log.attributes['entity.relationships'] : []"
+    setId: "entityIdentifier(log.attributes['entity.type'], log.attributes['entity.id'])"
+    iterateOver: "'entity.relationships' in log.attributes ? log.attributes['entity.relationships'] : []"
     output:
       sourceId: "vars.source"
       targetId: "entityIdentifier(item['entity.type'], item['entity.id'])"

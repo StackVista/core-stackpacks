@@ -2,7 +2,8 @@
 
 Local Hack Week experiment on `hack-entity-events`. This pack requires the
 experimental platform and collector support for `entityIdentifier`, relation
-`iterateOver` and complete relationship-set replacement with `REPLACE`.
+`iterateOver`, explicit `setId` and complete relationship-set replacement with
+`REPLACE` or clearing with `DELETE`.
 
 The [OpenTelemetry entity-event specification](https://opentelemetry.io/docs/specs/otel/entities/entity-events/)
 is in Development. This experiment implements the `entity.state` / `entity.delete`
@@ -57,7 +58,13 @@ component contribution and clears its outgoing set. Invalid relationship sets
 retain the previous valid set; older sets are ignored while Sync retains its
 ordering state.
 
-Set ownership currently includes the mapping, source entity and fixed receiver
+The relation mapping evaluates `setId` once per record using the entity identity.
+It is independent of `output.sourceId` and cannot reference `item`. `REPLACE`
+reconciles the complete list; `DELETE` clears the set without evaluating its
+members. The receiving protocol also supports component sets, although this pack
+creates and deletes each component individually.
+
+Set ownership includes the mapping, explicit set identity and fixed receiver
 publisher `demo-observer`. Sync membership and ordering are in memory. Collector
 restarts retain replacement behavior while Sync stays running; after a Sync
 restart, omitted old relations may remain until reconciliation or expiry.

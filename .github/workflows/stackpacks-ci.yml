@@ -212,7 +212,7 @@ jobs:
         run: ./scripts/ci/verify_versions_bumped.sh "${STACKPACK}"
 
   build-image:
-    name: Bundle build, smoke test, Trivy secret and vulnerability gate (${{ matrix.arch }})
+    name: Bundle build, smoke test, Trivy secret gate and vulnerability report (${{ matrix.arch }})
     needs: [package, zizmor]
     runs-on: ubuntu-24.04
     strategy:

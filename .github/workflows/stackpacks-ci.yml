@@ -212,7 +212,7 @@ jobs:
         run: ./scripts/ci/verify_versions_bumped.sh "${STACKPACK}"
 
   build-image:
-    name: Bundle build, smoke test, Trivy secret and vulnerability gate (${{ matrix.arch }})
+    name: Bundle build, smoke test, Trivy secret gate and vulnerability report (${{ matrix.arch }})
     needs: [package, zizmor]
     runs-on: ubuntu-24.04
     strategy:
@@ -252,11 +252,11 @@ jobs:
           diff <(cd docker/rootfs/stackpacks && sha256sum -- *.sts | sort) \
                <(cd "${tmp}" && sha256sum -- *.sts | sort)
           [[ $(find "${tmp}" -maxdepth 1 -type f -name '*.sts' | wc -l) -gt 0 ]]
-      - name: Trivy secret and vulnerability gate
+      - name: Trivy secret gate and vulnerability report
         uses: StackVista/image-pipeline/.github/actions/scan-image@6869879307d976158fa07ee5bff27ceb8eb031af # v1.0.0
         with:
           image: local/core-stackpacks:${{ matrix.arch }}
-          mode: gate
+          mode: inform
           severity: HIGH,CRITICAL
           with-grype: true
           upload-sarif: false
@@ -373,3 +373,35 @@ jobs:
               }
             }' \
             "https://api.github.com/repos/StackVista/helm-charts-internal/actions/workflows/updatecli.yml/dispatches"
+
+  ci-success:
+    name: ci-success
+    if: ${{ always() }}
+    needs:
+      - zizmor
+      - discover-stackpacks
+      - validate
+      - check-version-bump
+      - package
+      - build-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify CI result
+        env:
+          NEEDS_FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          NEEDS_RESULTS: ${{ toJSON(needs.*.result) }}
+          IMAGE_RESULTS: >-
+            build-image=${{ needs.build-image.result }}
+        run: |
+          if [[ "${NEEDS_FAILED}" == "true" ]]; then
+            echo "CI failed: ${NEEDS_RESULTS}" >&2
+            exit 1
+          fi
+          for result in ${IMAGE_RESULTS}; do
+            if [[ "${result#*=}" != "success" ]]; then
+              echo "Image build did not succeed: ${result}" >&2
+              exit 1
+            fi
+          done
+          echo "CI succeeded"

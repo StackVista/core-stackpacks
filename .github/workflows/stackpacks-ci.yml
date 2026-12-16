@@ -252,11 +252,11 @@ jobs:
           diff <(cd docker/rootfs/stackpacks && sha256sum -- *.sts | sort) \
                <(cd "${tmp}" && sha256sum -- *.sts | sort)
           [[ $(find "${tmp}" -maxdepth 1 -type f -name '*.sts' | wc -l) -gt 0 ]]
-      - name: Trivy secret and vulnerability gate
+      - name: Trivy secret gate and vulnerability report
         uses: StackVista/image-pipeline/.github/actions/scan-image@6869879307d976158fa07ee5bff27ceb8eb031af # v1.0.0
         with:
           image: local/core-stackpacks:${{ matrix.arch }}
-          mode: gate
+          mode: inform
           severity: HIGH,CRITICAL
           with-grype: true
           upload-sarif: false

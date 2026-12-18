@@ -81,7 +81,7 @@ jobs:
     name: validate (${{ matrix.stackpack }})
     runs-on: ubuntu-24.04
     env:
-      VALIDATOR_IMAGE: quay.io/stackstate/stackstate-server:7.0.0-snapshot.20261012082244-master-05004e2-2.5@sha256:2b980e1e2948eff5892e5815ed0d4a17780b8312b1eb2831234fdf7cfacfab8c
+      VALIDATOR_IMAGE: quay.io/stackstate/stackstate-server:0823329-2.5@sha256:9efd92651dd67bb45d10674015343dabc6e831f167e493a50a62b2ec56ab5fd8
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.discover-stackpacks.outputs.matrix) }}

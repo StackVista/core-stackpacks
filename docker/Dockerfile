@@ -1,4 +1,4 @@
-FROM registry.suse.com/bci/bci-minimal:15.7@sha256:8ee85f0331b6a019a30bb76bf283f3d3ad3c274de4fdb1289f1c5eb6b9704537
+FROM registry.suse.com/bci/bci-minimal:16.1@sha256:0463d40baf4e8ff84f9a623f16c990e875e05e1430ffb36eefa6f6acc519a7a8
 
 COPY rootfs/stackpacks /stackpacks
 
